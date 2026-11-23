@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/venv/
+backend/.venv/
+
+# Build outputs
+dist/
+frontend/dist/
+frontend/dist-electron/
+backend/dist/
+backend/build/
+build/
+release/
+
+# PyInstaller
+*.spec
+backend/*.spec
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Windows binaries
+*.exe
+*.msi
+*.blockmap
+
+# Internal docs (NEVER publish)
+The Final Packaging.txt
+*.docx
+*.doc
+ZipQR - Technical Specification*
+
+# IDE
+.vscode/
+.idea/
+*.swp

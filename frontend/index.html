@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="fav.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZipQR | QR & Barcode Studio</title>
+  </head>
+  <body class="bg-[#0A0B0D]"> 
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  
+   <!-- Inline script to prevent FOUC - Only checks localStorage, ignores system preference -->
+    <script>
+      // Check if user explicitly saved 'dark' theme in localStorage
+      const savedTheme = localStorage.getItem('theme');
+      
+      // Apply dark class ONLY if localStorage explicitly has 'dark'
+      // If nothing is saved or 'light' is saved, it stays in Light mode (Default)
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+  </body>
+</html>

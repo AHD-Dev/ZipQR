@@ -1,0 +1,54 @@
+# ---------- Dependencies ----------
+node_modules/
+frontend/node_modules/
+backend/venv/
+backend/.venv/
+
+# ---------- Build outputs ----------
+dist/
+frontend/dist/
+frontend/dist-electron/
+backend/dist/
+backend/build/
+build/
+release/
+
+# ---------- PyInstaller artifacts ----------
+*.spec
+backend/*.spec
+
+# ---------- Environment variables ----------
+.env
+.env.local
+
+# ---------- OS generated files ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ---------- Windows executables & installers ----------
+*.exe
+*.msi
+*.blockmap
+
+# ---------- Internal / personal documents (NEVER publish to GitHub) ----------
+The Final Packaging.txt
+ZipQR - Technical Specification*.docx
+*.docx
+*.doc
+# THIRD_PARTY_NOTICES.md   <-- uncomment this line if you also want it local-only
+
+# ---------- Logs ----------
+*.log
+npm-debug.log*
+
+backend/venv/
+backend/dist/
+*.exe
+*.spec
+__pycache__/
