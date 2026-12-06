@@ -1,25 +1,32 @@
-<div align="center">
+<p align="center">
+  <img src="frontend/public/logo.png" alt="ZipQR logo" width="160">
+</p>
 
-<img src="frontend/public/logo.png" alt="ZipQR logo" width="160">
+<h1 align="center">ZipQR</h1>
 
-# ZipQR
+<p align="center">
+  <strong>An offline QR code and barcode generator for Windows.</strong>
+</p>
 
-**An offline QR code and barcode generator for Windows.**
+> ⚠️ **Maintenance Notice**
+>
+> This project is **not actively maintained**. It was created as a learning
+> project and released as-is under the Apache-2.0 license. Issues and pull
+> requests may not receive responses. You are welcome to fork and modify it
+> for your own needs.
 
-Create QR codes and barcodes, customize their appearance, preview the result, and save the image, all from a desktop app powered by React, Electron, and a local FastAPI backend.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache 2.0 License"></a>
+  <img src="https://img.shields.io/badge/Status-Archived-lightgrey" alt="Status: Archived">
+  <img src="https://img.shields.io/badge/Version-1.0.0-green" alt="Version 1.0.0">
+</p>
 
-<br>
-
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey)
-![Version 1.0.0](https://img.shields.io/badge/Version-1.0.0-green)
-![AI-assisted development](https://img.shields.io/badge/AI--assisted%20development-disclosed-informational)
-
-<br>
-
-[**Download**](https://github.com/AHD-Dev/ZipQR/releases) · [**Features**](#features) · [**Build from source**](#building-from-source) · [**Known limitations**](#known-limitations)
-
-</div>
+<p align="center">
+  <a href="https://github.com/AHD-Dev/ZipQR/releases"><strong>Download</strong></a> ·
+  <a href="#features"><strong>Features</strong></a> ·
+  <a href="#building-from-source"><strong>Build from source</strong></a> ·
+  <a href="#known-limitations"><strong>Known limitations</strong></a>
+</p>
 
 ---
 
@@ -129,7 +136,7 @@ ZipQR is not a security or encryption tool. Do not encode confidential informati
 - The packaged desktop target is Windows x64 only.
 - The installer is not code-signed, so Windows may show a SmartScreen or publisher warning.
 - The backend uses the fixed local port `8000`. If another application is using it, ZipQR may fail to start.
-- Export is PNG only. Other formats are not supported yet.
+- Export is PNG only. Other formats are not supported.
 - Center-logo uploads support PNG and JPEG. SVG logos are not supported.
 - Barcode data must meet the rules of the selected standard. Invalid input results in a generation error.
 
@@ -213,10 +220,15 @@ ZipQR/
 │   ├── postcss.config.cjs
 │   └── package.json
 ├── .gitignore
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── THIRD_PARTY_NOTICES.md
 └── README.md
 ```
+
+## Contributing
+
+ZipQR is not actively maintained, so issues and pull requests may not receive a response. If you want to change it, forking is the most reliable option. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and code style guidelines.
 
 ## License
 
