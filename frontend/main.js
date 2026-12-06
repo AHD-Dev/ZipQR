@@ -5,7 +5,7 @@ const { spawn, exec } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 
-// Diagnostics: what happened to api.exe (shown in the error dialog + log file)
+// Diagnostics: what happened to api.exe (shown in error dialog + log file)
 let startError = '';
 let lastExitCode = null;
 let outputTail = '';
@@ -20,7 +20,9 @@ function writeLog(extra) {
     const file = path.join(app.getPath('userData'), 'zipqr-log.txt');
     fs.writeFileSync(file, `${new Date().toISOString()}\n${extra}\n`, { flag: 'a' });
     return file;
-  } catch (e) { return ''; }
+  } catch (e) {
+    return '';
+  }
 }
 
 let mainWindow = null;
@@ -49,35 +51,26 @@ function createLoadingWindow() {
     <head>
       <style>
         body {
-          margin: 0;
-          height: 100vh;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
+          margin: 0; height: 100vh; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; user-select: none;
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          user-select: none;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff;
         }
-        .logo { font-size: 48px; font-weight: bold; margin-bottom: 20px; }
+        .logo { font-size: 44px; font-weight: 800; margin-bottom: 18px; }
         .logo span { color: #99FF00; }
         .spinner {
-          width: 40px; height: 40px;
-          border: 4px solid rgba(255,255,255,0.3);
-          border-top-color: #99FF00;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
-          margin-bottom: 20px;
+          width: 38px; height: 38px; border-radius: 50%;
+          border: 4px solid rgba(255,255,255,0.3); border-top-color: #99FF00;
+          animation: spin 1s linear infinite; margin-bottom: 16px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .message { font-size: 14px; opacity: 0.9; }
+        .msg { font-size: 13px; opacity: 0.9; }
       </style>
     </head>
     <body>
       <div class="logo">Zip<span>QR</span></div>
       <div class="spinner"></div>
-      <div class="message">Starting backend server...</div>
+      <div class="msg">Starting backend server...</div>
     </body>
     </html>
   `;
@@ -109,7 +102,7 @@ function waitForApi(timeoutMs = 90000) {
       });
       req.on('error', retry);
       req.on('timeout', () => { req.destroy(); retry(); });
-      
+
       function retry() {
         if (Date.now() - start > timeoutMs) {
           resolve(false);
@@ -166,8 +159,14 @@ function startBackend() {
   }
 
   console.log(`✅ Backend started (PID: ${backendProcess.pid})`);
-  backendProcess.stdout.on('data', (d) => { addOutput(d.toString().trim()); console.log(`[API] ${d.toString().trim()}`); });
-  backendProcess.stderr.on('data', (d) => { addOutput(d.toString().trim()); console.error(`[API] ${d.toString().trim()}`); });
+  backendProcess.stdout.on('data', (d) => {
+    addOutput(d.toString().trim());
+    console.log(`[API] ${d.toString().trim()}`);
+  });
+  backendProcess.stderr.on('data', (d) => {
+    addOutput(d.toString().trim());
+    console.error(`[API] ${d.toString().trim()}`);
+  });
 
   backendProcess.on('error', (err) => {
     console.error('❌ Backend error:', err.message);
@@ -226,6 +225,13 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  // Security: block in-app navigation away from the packaged app (drag-drop, redirects)
+  mainWindow.webContents.on('will-navigate', (e, url) => {
+    if (app.isPackaged && !url.startsWith('file://')) {
+      e.preventDefault();
+    }
+  });
+
   if (!app.isPackaged) {
     mainWindow.loadURL('http://localhost:5173');
     mainWindow.webContents.openDevTools({ mode: 'detach' });
@@ -255,15 +261,15 @@ function createWindow() {
 // --------------------------------------------------------------------------
 app.on('ready', async () => {
   console.log('🎬 App ready');
-  
+
   createLoadingWindow();
   startBackend();
-  
+
   const ok = await waitForApi(90000);
-  
+
   if (!ok) {
     closeLoadingWindow();
-    
+
     const isRunning = backendProcess != null;
     let status = isRunning ? 'api.exe is running but not responding' : 'api.exe failed to start';
     if (startError) status = startError;
@@ -286,7 +292,9 @@ app.on('ready', async () => {
     app.quit();
     return;
   }
-  
+
+  // Backend is healthy: allow future auto-restarts again
+  restartCount = 0;
   createWindow();
 });
 

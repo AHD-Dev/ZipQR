@@ -1,17 +1,50 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Link as LinkIcon, Wifi, FileText, MapPin, Mail, Contact, Share2, 
-  UploadCloud, Trash2, Palette, LayoutGrid, Award, HardDriveDownload,
-  ChevronLeft, ChevronRight, Eye, EyeOff, Sparkles, Globe
+import {
+  Link as LinkIcon, Wifi, FileText, MapPin, Mail, Contact, Share2,
+  UploadCloud, Trash2, LayoutGrid, Award, HardDriveDownload,
+  ChevronLeft, ChevronRight, Eye, EyeOff, Sparkles
 } from 'lucide-react';
+
+// Escape special characters per the WIFI QR (MECARD-style) spec
+const escapeWifi = (value) => value.replace(/([\\;,:"])/g, '\\$1');
+
+// Escape special characters per the vCard 3.0 spec
+const escapeVCard = (value) =>
+  value.replace(/([,;\\])/g, '\\$1').replace(/\r?\n/g, '\\n');
+
+// Build a clean social profile URL per platform
+const buildSocialUrl = (platform, raw) => {
+  const handle = raw.trim().replace(/^@+/, '');
+  switch (platform) {
+    case 'whatsapp':  return `https://wa.me/${handle.replace(/\D/g, '')}`;
+    case 'instagram': return `https://instagram.com/${handle}`;
+    case 'youtube':   return `https://youtube.com/@${handle}`;
+    case 'facebook':  return `https://facebook.com/${handle}`;
+    case 'twitter':   return `https://x.com/${handle}`;
+    case 'telegram':  return `https://t.me/${handle}`;
+    case 'tiktok':    return `https://tiktok.com/@${handle}`;
+    default:          return '';
+  }
+};
 
 export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
   const [type, setType] = useState('url');
   const [showWifiPass, setShowWifiPass] = useState(false);
-  
   const scrollContainerRef = useRef(null);
   const [showLeftBtn, setShowLeftBtn] = useState(false);
   const [showRightBtn, setShowRightBtn] = useState(false);
+
+  // Managed object URL for the logo preview (no memory leaks)
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState('');
+  useEffect(() => {
+    if (!logoFile) {
+      setLogoPreviewUrl('');
+      return;
+    }
+    const url = URL.createObjectURL(logoFile);
+    setLogoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [logoFile]);
 
   const checkScroll = () => {
     const container = scrollContainerRef.current;
@@ -38,11 +71,10 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
   const scroll = (direction) => {
     const container = scrollContainerRef.current;
     if (container) {
-      const scrollAmount = direction === 'left' ? -200 : 200;
-      container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      container.scrollBy({ left: direction === 'left' ? -200 : 200, behavior: 'smooth' });
     }
   };
-  
+
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const [wifi, setWifi] = useState({ ssid: '', pass: '', sec: 'WPA' });
@@ -50,7 +82,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
   const [vcard, setVcard] = useState({ name: '', phone: '', email: '', org: '' });
   const [social, setSocial] = useState({ platform: 'whatsapp', handle: '' });
   const [map, setMap] = useState({ lat: '', lng: '' });
-
   const [fillColor, setFillColor] = useState('#000000');
   const [backColor, setBackColor] = useState('#FFFFFF');
   const [gradType, setGradType] = useState('none');
@@ -66,32 +97,29 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
     return `${resolution} × ${resolution} px`;
   };
 
-  const getByteSize = (str) => {
-    return new Blob([str]).size;
-  };
+  const getByteSize = (str) => new Blob([str]).size;
 
   useEffect(() => {
     let payload = '';
     if (type === 'url') payload = url;
     else if (type === 'text') payload = text;
-    else if (type === 'wifi') payload = `WIFI:T:${wifi.sec};S:${wifi.ssid};P:${wifi.pass};;`;
-    else if (type === 'email') payload = `mailto:${email.to}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`;
-    else if (type === 'vcard') {
-      payload = `BEGIN:VCARD\nVERSION:3.0\nN:${vcard.name}\nTEL:${vcard.phone}\nEMAIL:${vcard.email}\nORG:${vcard.org}\nEND:VCARD`;
-    } else if (type === 'social') {
-      const templates = {
-        whatsapp: `https://wa.me/${social.handle}`,
-        instagram: `https://instagram.com/${social.handle}`,
-        youtube: `https://youtube.com/@${social.handle}`,
-        facebook: `https://facebook.com/${social.handle}`,
-        twitter: `https://x.com/${social.handle}`,
-        telegram: `https://t.me/${social.handle}`,
-        tiktok: `https://tiktok.com/@${social.handle}`
-      };
-      payload = templates[social.platform] || '';
-    } else if (type === 'map') {
-      payload = `geo:${map.lat},${map.lng}`;
+    else if (type === 'wifi') {
+      payload = `WIFI:T:${wifi.sec};S:${escapeWifi(wifi.ssid)};P:${escapeWifi(wifi.pass)};;`;
     }
+    else if (type === 'email') {
+      payload = `mailto:${email.to}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`;
+    }
+    else if (type === 'vcard') {
+      payload =
+        `BEGIN:VCARD\nVERSION:3.0\n` +
+        `N:${escapeVCard(vcard.name)}\n` +
+        `TEL:${escapeVCard(vcard.phone)}\n` +
+        `EMAIL:${escapeVCard(vcard.email)}\n` +
+        `ORG:${escapeVCard(vcard.org)}\n` +
+        `END:VCARD`;
+    }
+    else if (type === 'social') payload = buildSocialUrl(social.platform, social.handle);
+    else if (type === 'map') payload = `geo:${map.lat.trim()},${map.lng.trim()}`;
 
     if (onConfigChange) {
       onConfigChange({
@@ -125,8 +153,7 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-[fadeIn_0.5s_ease-out]">
-      
-      {/* 🚀 Tab Selectors */}
+      {/* Tab Selectors */}
       <div className="relative group">
         {showLeftBtn && (
           <button
@@ -137,8 +164,7 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             <ChevronLeft size={16} />
           </button>
         )}
-        
-        <div 
+        <div
           ref={scrollContainerRef}
           className="flex space-x-2 overflow-x-auto pb-2 scrollbar-none scroll-smooth px-10 md:px-12"
         >
@@ -155,8 +181,8 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
               key={item.id}
               onClick={() => setType(item.id)}
               className={`flex items-center space-x-2 px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-[11px] font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer ${
-                type === item.id 
-                  ? 'bg-brandGreen text-slate-950 shadow-[0_4px_20px_rgba(153,255,0,0.3)] scale-105' 
+                type === item.id
+                  ? 'bg-brandGreen text-slate-950 shadow-[0_4px_20px_rgba(153,255,0,0.3)] scale-105'
                   : 'bg-white dark:bg-brandDark-card text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800'
               }`}
             >
@@ -165,7 +191,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             </button>
           ))}
         </div>
-
         {showRightBtn && (
           <button
             onClick={() => scroll('right')}
@@ -177,9 +202,8 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
         )}
       </div>
 
-      {/* 📝 Content Inputs Area */}
+      {/* Content Inputs Area */}
       <div className="bg-white dark:bg-brandDark-card/50 p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200/60 dark:border-slate-800/60 shadow-sm backdrop-blur-sm">
-        
         {type === 'url' && (
           <div className="space-y-2">
             <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Target Website URL</label>
@@ -192,7 +216,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             />
           </div>
         )}
-
         {type === 'text' && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -213,7 +236,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             <p className="text-xs text-slate-400 mt-1">✓ Full Unicode support for all scripts and emojis</p>
           </div>
         )}
-
         {type === 'wifi' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
             <div className="sm:col-span-2 space-y-2">
@@ -242,7 +264,7 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
               <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Password</label>
               <div className="relative">
                 <input
-                  type={showWifiPass ? "text" : "password"}
+                  type={showWifiPass ? 'text' : 'password'}
                   value={wifi.pass}
                   onChange={(e) => setWifi({ ...wifi, pass: e.target.value })}
                   className="w-full px-4 py-3 pr-12 rounded-xl bg-slate-50 dark:bg-brandDark-input border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/10 transition-all placeholder:text-slate-400"
@@ -260,7 +282,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             </div>
           </div>
         )}
-
         {type === 'email' && (
           <div className="space-y-3 md:space-y-4">
             <div className="space-y-2">
@@ -296,13 +317,12 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                 value={email.body}
                 onChange={(e) => setEmail({ ...email, body: e.target.value })}
                 rows="4"
-                className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-brandDark-input border border-slate-200 dark:border-slate-800 outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/10 text-sm font-medium text-slate-800 dark:text-slate-200 transition-all placeholder:text-slate-400 resize-none"
+                className="w-full px-4 py-3 md:py-3.5 rounded-xl bg-slate-50 dark:bg-brandDark-input border border-slate-200 dark:border-slate-800 outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/10 text-sm font-medium text-slate-800 dark:text-slate-200 transition-all placeholder:text-slate-400 resize-none"
                 placeholder="Type your message in any language..."
               />
             </div>
           </div>
         )}
-
         {type === 'vcard' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
             <div className="space-y-2">
@@ -325,9 +345,28 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                 placeholder="+1 234 567 890"
               />
             </div>
+            <div className="space-y-2">
+              <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Email</label>
+              <input
+                type="email"
+                value={vcard.email}
+                onChange={(e) => setVcard({ ...vcard, email: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-brandDark-input border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/10 transition-all placeholder:text-slate-400"
+                placeholder="alex@example.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Organization</label>
+              <input
+                type="text"
+                value={vcard.org}
+                onChange={(e) => setVcard({ ...vcard, org: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-brandDark-input border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/10 transition-all placeholder:text-slate-400"
+                placeholder="Company name"
+              />
+            </div>
           </div>
         )}
-
         {type === 'social' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
             <div className="space-y-2">
@@ -358,7 +397,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             </div>
           </div>
         )}
-
         {type === 'map' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
             <div className="space-y-2">
@@ -385,47 +423,39 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
         )}
       </div>
 
-      {/* 🎨 Aesthetics Controls */}
+      {/* Aesthetics Controls */}
       <div className="border-t border-slate-100 dark:border-slate-800/80 pt-6 md:pt-8 space-y-6 md:space-y-8">
-        
         {/* Color Palettes */}
         <div className="bg-white dark:bg-brandDark-card/50 p-4 md:p-6 rounded-2xl md:rounded-3xl border border-slate-200/60 dark:border-slate-800/60 shadow-sm backdrop-blur-sm space-y-4 md:space-y-6">
           <h4 className="text-sm md:text-base font-bold text-slate-600 dark:text-slate-300 flex items-center space-x-2">
             <Sparkles size={18} className="text-brandGreen" />
             <span>Color Palettes</span>
           </h4>
-          
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
             {colorPalettes.map((palette, idx) => (
               <button
                 key={idx}
                 onClick={() => { setFillColor(palette.fill); setBackColor(palette.back); setGradType('none'); }}
                 className={`group relative flex flex-col items-center p-3 md:p-4 rounded-xl md:rounded-2xl transition-all duration-300 cursor-pointer ${
-                  fillColor === palette.fill && backColor === palette.back 
-                    ? 'ring-2 ring-brandGreen ring-offset-2 ring-offset-white dark:ring-offset-brandDark-card shadow-xl scale-105 bg-white dark:bg-brandDark-card' 
+                  fillColor === palette.fill && backColor === palette.back
+                    ? 'ring-2 ring-brandGreen ring-offset-2 ring-offset-white dark:ring-offset-brandDark-card shadow-xl scale-105 bg-white dark:bg-brandDark-card'
                     : 'hover:scale-105 hover:shadow-lg bg-slate-50/50 dark:bg-brandDark-input/30 border border-slate-200/50 dark:border-slate-700/50'
                 }`}
               >
                 <div className="relative w-12 h-12 md:w-16 md:h-16 mb-2 md:mb-3">
-                  <div 
+                  <div
                     className={`absolute inset-0 rounded-full bg-gradient-to-br ${palette.gradient} shadow-lg group-hover:shadow-xl transition-shadow`}
-                    style={{ 
-                      background: `linear-gradient(135deg, ${palette.fill} 0%, ${palette.back} 100%)` 
-                    }}
+                    style={{ background: `linear-gradient(135deg, ${palette.fill} 0%, ${palette.back} 100%)` }}
                   ></div>
                   <div className="absolute inset-2 rounded-full border-2 border-white/30 dark:border-white/20"></div>
                 </div>
-                
                 <div className="text-center space-y-1">
-                  <span className="block text-xs md:text-[10px] font-bold text-slate-700 dark:text-slate-200">
-                    {palette.name}
-                  </span>
+                  <span className="block text-xs md:text-[10px] font-bold text-slate-700 dark:text-slate-200">{palette.name}</span>
                   <div className="flex items-center justify-center space-x-1">
                     <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full border border-slate-200 dark:border-slate-600" style={{ backgroundColor: palette.fill }}></div>
                     <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full border border-slate-200 dark:border-slate-600" style={{ backgroundColor: palette.back }}></div>
                   </div>
                 </div>
-
                 {fillColor === palette.fill && backColor === palette.back && (
                   <div className="absolute top-1 right-1 md:top-2 md:right-2 w-4 h-4 md:w-5 md:h-5 bg-brandGreen rounded-full flex items-center justify-center shadow-lg">
                     <svg className="w-2.5 h-2.5 md:w-3 md:h-3 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -436,7 +466,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
               </button>
             ))}
           </div>
-
           <div className="pt-4 md:pt-6 border-t border-slate-100 dark:border-slate-800/50">
             <p className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400 mb-3 md:mb-4">Custom Colors</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
@@ -452,7 +481,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                   <span className="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{fillColor.toUpperCase()}</span>
                 </div>
               </div>
-
               <div className="flex items-center space-x-3 md:space-x-4 bg-slate-50 dark:bg-brandDark-input p-3 md:p-4 rounded-xl md:rounded-2xl border border-slate-200/50 dark:border-slate-800">
                 <input
                   type="color"
@@ -465,7 +493,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                   <span className="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{backColor.toUpperCase()}</span>
                 </div>
               </div>
-
               <div className="bg-slate-50 dark:bg-brandDark-input p-3 md:p-4 rounded-xl md:rounded-2xl border border-slate-200/50 dark:border-slate-800 flex flex-col justify-center">
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Gradient Effect</span>
                 <select
@@ -479,7 +506,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                 </select>
               </div>
             </div>
-
             {gradType !== 'none' && (
               <div className="animate-[fadeIn_0.4s_ease-out] mt-3 md:mt-4 flex items-center space-x-3 md:space-x-4 bg-slate-50 dark:bg-brandDark-input p-3 md:p-4 rounded-xl md:rounded-2xl border border-slate-200/50 dark:border-slate-800">
                 <input
@@ -503,7 +529,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             <LayoutGrid size={18} className="text-brandGreen" />
             <span>Structure & Details</span>
           </h4>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             <div className="space-y-2">
               <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Dot Pattern</label>
@@ -520,7 +545,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                 <option value="vbars">Vertical Bars</option>
               </select>
             </div>
-
             <div className="space-y-2">
               <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Error Correction</label>
               <select
@@ -534,16 +558,11 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
                 <option value="H">H (30% Best for Logo)</option>
               </select>
             </div>
-
             <div className="space-y-2 md:space-y-3">
               <div className="flex items-center justify-between">
-                <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">
-                  Scale Factor
-                </label>
+                <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">Scale Factor</label>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold text-brandGreen bg-brandGreen/10 px-2 py-1 rounded-lg">
-                    {calculateResolution(size)}
-                  </span>
+                  <span className="text-xs font-bold text-brandGreen bg-brandGreen/10 px-2 py-1 rounded-lg">{calculateResolution(size)}</span>
                 </div>
               </div>
               <div className="pt-2">
@@ -571,19 +590,18 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             <Award size={18} className="text-brandGreen" />
             <span>Center Logo Identity</span>
           </h4>
-
           {logoFile ? (
             <div className="flex items-center justify-between p-3 md:p-4 bg-slate-50 dark:bg-brandDark-input/50 rounded-xl md:rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-3 md:space-x-4">
-                <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-white dark:bg-brandDark-card overflow-hidden flex items-center justify-center p-2 border border-slate-100 dark:border-slate-700 shadow-sm">
-                  <img src={URL.createObjectURL(logoFile)} alt="Logo Preview" className="w-full h-full object-contain" />
+                <div className="w-10 h-10 md:w-12 md:w-12 rounded-lg md:rounded-xl bg-white dark:bg-brandDark-card overflow-hidden flex items-center justify-center p-2 border border-slate-100 dark:border-slate-700 shadow-sm">
+                  <img src={logoPreviewUrl} alt="Logo Preview" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <span className="block text-sm font-bold text-slate-800 dark:text-slate-200 truncate max-w-[140px] sm:max-w-[200px] md:max-w-[240px]">{logoFile.name}</span>
                   <span className="text-xs font-semibold text-brandGreen">Ready to Embed</span>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setLogoFile(null)}
                 className="p-2 md:p-2.5 rounded-lg md:rounded-xl hover:bg-red-500/10 text-red-400 hover:text-red-500 transition-all cursor-pointer"
                 title="Remove Logo"
@@ -599,7 +617,7 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors">
                 Click to upload your brand logo
               </span>
-              <span className="text-xs font-medium text-slate-400 mt-1">PNG or JPG</span>
+              <span className="text-xs font-medium text-slate-400 mt-1">PNG or JPG (max 5 MB)</span>
               <input type="file" accept="image/png,image/jpeg" onChange={handleFileChange} className="hidden" />
             </label>
           )}
@@ -611,7 +629,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             <HardDriveDownload size={18} className="text-brandGreen" />
             <span>Export Configuration</span>
           </h4>
-
           <div className="space-y-2">
             <label className="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">File Format</label>
             <select
@@ -623,7 +640,6 @@ export default function QRGenerator({ onConfigChange, logoFile, setLogoFile }) {
             </select>
           </div>
         </div>
-
       </div>
     </div>
   );

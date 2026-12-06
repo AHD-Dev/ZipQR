@@ -1,19 +1,17 @@
 @import "tailwindcss";
 
-
 @custom-variant dark (&:where(.dark, .dark *));
 
-
 @theme {
-  --color-brandGreen: #99FF00;          
-  --color-brandGreen-hover: #82D000;    
+  --color-brandGreen: #99FF00;
+  --color-brandGreen-hover: #82D000;
   --color-brandGreen-dark: #1E3F00;
-  
-  --color-brandDark-bg: #0A0B0D;        
-  --color-brandDark-card: #13151A;      
-  --color-brandDark-input: #1F222B;     
-  
-  --color-brandLight-bg: #F4F6F9;       
+
+  --color-brandDark-bg: #0A0B0D;
+  --color-brandDark-card: #13151A;
+  --color-brandDark-input: #1F222B;
+
+  --color-brandLight-bg: #F4F6F9;
   --color-brandLight-card: #FFFFFF;
   --color-brandLight-input: #E5E9F0;
 }
@@ -24,7 +22,7 @@
   }
 }
 
-/* Custom Fade in animations */
+/* Custom Fade in animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -34,12 +32,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-@keyframes loading {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
 }
 
 ::-webkit-scrollbar {

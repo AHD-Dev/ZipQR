@@ -1,7 +1,6 @@
 // postcss.config.cjs
 module.exports = {
   plugins: {
-    '@tailwindcss/postcss': {}, // 👈 Tailwind v4 plugin
-    autoprefixer: {},
+    '@tailwindcss/postcss': {}, // Tailwind v4 plugin (Lightning CSS handles prefixing)
   },
 }

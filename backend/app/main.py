@@ -4,8 +4,8 @@ Handles QR Code and Barcode generation.
 Version-safe imports for compatibility with all qrcode versions.
 """
 import io
+import re
 import base64
-import asyncio
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -67,25 +67,14 @@ except ImportError:
             super().__init__(back_color=back_color, front_color=center_color)
 
 # ---------------------------------------------------------------------
-# Import schemas safely
+# Import schemas safely (BarcodeRequest is used by the barcode endpoint)
 # ---------------------------------------------------------------------
 try:
-    from app.schemas import QRRequest, BarcodeRequest
+    from app.schemas import BarcodeRequest
 except ImportError:
     try:
-        from schemas import QRRequest, BarcodeRequest
+        from schemas import BarcodeRequest
     except ImportError:
-
-        class QRRequest(BaseModel):
-            data: str
-            qr_type: str = "URL"
-            size: Optional[int] = 10
-            fill_color: Optional[str] = "#000000"
-            back_color: Optional[str] = "#FFFFFF"
-            error_correction: Optional[str] = "H"
-            style: Optional[str] = "square"
-            format: Optional[str] = "png"
-
         class BarcodeRequest(BaseModel):
             data: str
             barcode_type: str = "code128"
@@ -94,35 +83,41 @@ except ImportError:
             foreground: Optional[str] = "#000000"
             background: Optional[str] = "#FFFFFF"
             text_toggle: Optional[bool] = True
-            format: Optional[str] = "png"
 
 # ---------------------------------------------------------------------
 # FastAPI App
 # ---------------------------------------------------------------------
 app = FastAPI(title="ZipQR Premium Engine", version="3.0.0")
 
+# Security: credentials are never used (no cookies), so keep them disabled.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# In-memory cache for quick regeneration (bounded to 50 entries)
 qr_cache = {}
+MAX_LOGO_BYTES = 5 * 1024 * 1024  # 5 MB, matches UI expectation
+HEX_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
 # ---------------------------------------------------------------------
-# 🔥 CRITICAL: Health check endpoint (Electron waits for this)
+# Health check endpoint (Electron waits for this)
 # ---------------------------------------------------------------------
 @app.get("/api/health")
 def health_check():
-    """Simple health check - returns 200 OK when backend is ready."""
+    """Returns 200 OK when the backend is ready."""
     return {"status": "ok"}
 
 # ---------------------------------------------------------------------
-# Utility
+# Utilities
 # ---------------------------------------------------------------------
 def hex_to_rgb(hex_str: str):
+    """Convert '#RRGGBB' to an (R, G, B) tuple with validation."""
+    if not HEX_RE.match(hex_str or ""):
+        raise ValueError(f"Invalid hex color: {hex_str!r}")
     hex_str = hex_str.lstrip("#")
     return tuple(int(hex_str[i : i + 2], 16) for i in (0, 2, 4))
 
@@ -139,16 +134,17 @@ async def generate_qr(
     gradient_color: str = Form("#000000"),
     style: str = Form("square"),
     error_correction: str = Form("H"),
-    format: str = Form("png"),
+    format: str = Form("png"),  # Reserved: only PNG is implemented today
     logo: Optional[UploadFile] = File(None),
 ):
     try:
+        if not data or not data.strip():
+            raise ValueError("QR data cannot be empty")
+
         cache_key = f"{data}_{size}_{fill_color}_{back_color}_{style}_{error_correction}"
 
         if cache_key in qr_cache and logo is None:
             return qr_cache[cache_key]
-
-        await asyncio.sleep(0)
 
         ecc_map = {
             "L": qrcode.constants.ERROR_CORRECT_L,
@@ -158,8 +154,12 @@ async def generate_qr(
         }
         ecc = ecc_map.get(error_correction.upper(), qrcode.constants.ERROR_CORRECT_H)
 
+        logo_bytes = None
         if logo is not None:
-            ecc = qrcode.constants.ERROR_CORRECT_H
+            logo_bytes = await logo.read()
+            if len(logo_bytes) > MAX_LOGO_BYTES:
+                raise HTTPException(status_code=413, detail="Logo exceeds 5 MB limit")
+            ecc = qrcode.constants.ERROR_CORRECT_H  # Logo needs max recovery
 
         qr = qrcode.QRCode(
             version=1,
@@ -194,9 +194,7 @@ async def generate_qr(
                 back_color=back_rgb, center_color=fill_rgb, edge_color=grad_rgb
             )
         else:
-            color_mask = SolidFillColorMask(
-                back_color=back_rgb, front_color=fill_rgb
-            )
+            color_mask = SolidFillColorMask(back_color=back_rgb, front_color=fill_rgb)
 
         img = qr.make_image(
             image_factory=StyledPilImage,
@@ -205,9 +203,8 @@ async def generate_qr(
         )
         img = img.convert("RGBA")
 
-        if logo is not None:
-            logo_data = await logo.read()
-            logo_img = Image.open(io.BytesIO(logo_data)).convert("RGBA")
+        if logo_bytes is not None:
+            logo_img = Image.open(io.BytesIO(logo_bytes)).convert("RGBA")
             qr_w, qr_h = img.size
             logo_size = int(qr_w * 0.20)
             logo_img = logo_img.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
@@ -220,7 +217,6 @@ async def generate_qr(
         buffer = io.BytesIO()
         img.save(buffer, format="PNG", optimize=True)
         img_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
-
         result = {"status": "success", "image": f"data:image/png;base64,{img_str}"}
 
         if logo is None and len(data) < 500:
@@ -230,8 +226,12 @@ async def generate_qr(
 
         return result
 
-    except Exception as e:
+    except HTTPException:
+        raise
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"QR generation failed: {e}")
 
 # ---------------------------------------------------------------------
 # Barcode Generation Endpoint
@@ -247,7 +247,7 @@ async def generate_barcode(request: BarcodeRequest):
             detail="Barcode generation library is not installed.",
         )
 
-    if not request.data:
+    if not request.data or not request.data.strip():
         raise HTTPException(status_code=400, detail="Barcode data cannot be empty")
 
     try:
@@ -269,7 +269,6 @@ async def generate_barcode(request: BarcodeRequest):
             )
 
         barcode_class = barcode.get_barcode_class(mapped_type)
-
         writer_options = {
             "module_width": request.width if request.width is not None else 0.2,
             "module_height": request.height if request.height is not None else 15.0,
@@ -284,11 +283,14 @@ async def generate_barcode(request: BarcodeRequest):
         buffer = io.BytesIO()
         img.save(buffer, format="PNG")
         img_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
-
         return {"status": "success", "image": f"data:image/png;base64,{img_str}"}
 
-    except Exception as e:
+    except HTTPException:
+        raise
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Barcode generation failed: {e}")
 
 # ---------------------------------------------------------------------
 # Clear cache endpoint
@@ -299,7 +301,7 @@ async def clear_cache():
     return {"status": "success", "message": "Cache cleared"}
 
 # ---------------------------------------------------------------------
-# Direct run (for testing only - desktop_main.py is used for packaging)
+# Direct run (testing only; desktop_main.py is used for packaging)
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
     import uvicorn
