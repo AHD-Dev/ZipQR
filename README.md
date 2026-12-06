@@ -8,16 +8,9 @@
   <strong>An offline QR code and barcode generator for Windows.</strong>
 </p>
 
-> ⚠️ **Maintenance Notice**
->
-> This project is **not actively maintained**. It was created as a learning
-> project and released as-is under the Apache-2.0 license. Issues and pull
-> requests may not receive responses. You are welcome to fork and modify it
-> for your own needs.
-
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache 2.0 License"></a>
-  <img src="https://img.shields.io/badge/Status-Archived-lightgrey" alt="Status: Archived">
+  <img src="https://img.shields.io/badge/Status-Unmaintained-lightgrey" alt="Status: Unmaintained">
   <img src="https://img.shields.io/badge/Version-1.0.0-green" alt="Version 1.0.0">
 </p>
 
@@ -27,6 +20,28 @@
   <a href="#building-from-source"><strong>Build from source</strong></a> ·
   <a href="#known-limitations"><strong>Known limitations</strong></a>
 </p>
+
+---
+
+## 📢 Project Status: Unmaintained
+
+> ⚠️ **This project is no longer actively maintained.**
+>
+> I built ZipQR as a learning project and released it as-is under Apache-2.0.
+> I am not planning new features, bug fixes, or regular updates.
+>
+> **However, contributions are welcome!**
+>
+> - 🐛 **Found a bug?** Open an issue — someone in the community might fix it
+> - 🔧 **Want to fix it?** Submit a pull request — I'll review when possible
+> - 🍴 **Want to take over?** Fork it and become the maintainer!
+>
+> **What this means:**
+> - Issues and PRs may not receive timely responses from me
+> - The community is encouraged to help each other
+> - If you create an active fork, let me know — I'll link to it here
+>
+> Thank you for understanding!
 
 ---
 
@@ -226,9 +241,40 @@ ZipQR/
 └── README.md
 ```
 
+## 🍴 Forking and Continuation
+
+ZipQR is designed to be forked and extended. If you want to continue development:
+
+### Ideas for improvements
+
+- Add SVG/PDF export formats
+- Support macOS and Linux builds
+- Add bulk QR code generation
+- Implement QR code scanning/decoding
+- Add more barcode standards
+- Create a mobile app version
+- Add cloud sync (optional)
+- Implement user accounts and saved templates
+
+### How to fork
+
+1. Click the **Fork** button at the top-right of this repository.
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/ZipQR.git`
+3. Follow the [Building from source](#building-from-source) instructions.
+4. Make your changes and create your own releases.
+
+### Let me know
+
+If you create an active fork, please:
+
+- Open a discussion with your fork link.
+- I'll add it to the README so others can find it.
+
+Thank you for keeping this project alive!
+
 ## Contributing
 
-ZipQR is not actively maintained, so issues and pull requests may not receive a response. If you want to change it, forking is the most reliable option. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and code style guidelines.
+This project is **not actively maintained**, so issues and pull requests may not receive a response. If you want to change it, forking is the most reliable option. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, code style, and pull request guidelines used in this project.
 
 ## License
 
