@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache 2.0 License"></a>
-  <img src="https://img.shields.io/badge/Status-Unmaintained-lightgrey" alt="Status: Unmaintained">
+  <img src="https://img.shields.io/badge/Status-Archived%20(Read--Only)-red" alt="Status: Archived (Read-Only)">
   <img src="https://img.shields.io/badge/Version-1.0.0-green" alt="Version 1.0.0">
 </p>
 
@@ -23,25 +23,18 @@
 
 ---
 
-## 📢 Project Status: Unmaintained
+## 📦 Project Status: Archived (Read-Only)
 
-> ⚠️ **This project is no longer actively maintained.**
+> ⚠️ **This repository is archived (read-only) and is no longer maintained.**
 >
-> I built ZipQR as a learning project and released it as-is under Apache-2.0.
-> I am not planning new features, bug fixes, or regular updates.
+> I built ZipQR as an AI-assisted learning project and released **v1.0.0** as-is under the Apache-2.0 license. Because I am not a professional developer and will not be returning to maintain this repository, I am not accepting issues, pull requests, bug fixes, or feature updates here.
 >
-> **However, contributions are welcome!**
+> **Want to continue this project?**
 >
-> - 🐛 **Found a bug?** Open an issue — someone in the community might fix it
-> - 🔧 **Want to fix it?** Submit a pull request — I'll review when possible
-> - 🍴 **Want to take over?** Fork it and become the maintainer!
+> - 🍴 **Fork it!** You are welcome and encouraged to fork this repository, fix bugs, add new features, and maintain your own version.
+> - 📦 **Download v1.0.0:** The Windows installer remains available on the [Releases](https://github.com/AHD-Dev/ZipQR/releases) page.
 >
-> **What this means:**
-> - Issues and PRs may not receive timely responses from me
-> - The community is encouraged to help each other
-> - If you create an active fork, let me know — I'll link to it here
->
-> Thank you for understanding!
+> Thank you for checking out ZipQR!
 
 ---
 
@@ -126,13 +119,11 @@ ZipQR is a desktop application for generating QR codes and common retail or data
 ### Windows installer
 
 1. Open the [ZipQR Releases](https://github.com/AHD-Dev/ZipQR/releases) page.
-2. Download the Windows x64 installer attached to the latest release.
+2. Download the Windows x64 installer (`ZipQR-Setup-1.0.0.exe`) attached to the release.
 3. Run the installer and follow the setup wizard.
 4. Start ZipQR from the Start Menu or Desktop shortcut.
 
 The installer bundles the Python backend, so a separate Python installation is not required.
-
-> **Note:** a downloadable installer must be attached to the GitHub release before users can install ZipQR from this page.
 
 ### System requirements
 
@@ -180,10 +171,14 @@ Build the backend executable (required for the Electron app to run):
 
 ```bat
 pyinstaller --noconfirm --onedir --noconsole --name api ^
-  --hidden-import uvicorn.logging --hidden-import uvicorn.lifespan.on ^
-  --hidden-import uvicorn.lifespan.off --hidden-import uvicorn.protocols.http.auto ^
-  --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.loops.auto ^
-  --hidden-import uvicorn.config --hidden-import multipart --hidden-import python_multipart ^
+  --hidden-import uvicorn.logging ^
+  --hidden-import uvicorn.lifespan.on ^
+  --hidden-import uvicorn.lifespan.off ^
+  --hidden-import uvicorn.protocols.http.auto ^
+  --hidden-import uvicorn.protocols.websockets.auto ^
+  --hidden-import uvicorn.loops.auto ^
+  --hidden-import uvicorn.config ^
+  --hidden-import multipart --hidden-import python_multipart ^
   --collect-data barcode --collect-submodules uvicorn --collect-submodules qrcode ^
   desktop_main.py
 ```
@@ -237,13 +232,14 @@ ZipQR/
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── LICENSE
+├── NOTICE
 ├── THIRD_PARTY_NOTICES.md
 └── README.md
 ```
 
 ## 🍴 Forking and Continuation
 
-ZipQR is designed to be forked and extended. If you want to continue development:
+Because this repository is archived (read-only), issues and pull requests are disabled. If you want to continue development or build upon ZipQR, **forking is the best option**:
 
 ### Ideas for improvements
 
@@ -263,18 +259,7 @@ ZipQR is designed to be forked and extended. If you want to continue development
 3. Follow the [Building from source](#building-from-source) instructions.
 4. Make your changes and create your own releases.
 
-### Let me know
-
-If you create an active fork, please:
-
-- Open a discussion with your fork link.
-- I'll add it to the README so others can find it.
-
-Thank you for keeping this project alive!
-
-## Contributing
-
-This project is **not actively maintained**, so issues and pull requests may not receive a response. If you want to change it, forking is the most reliable option. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, code style, and pull request guidelines used in this project.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the original development setup and code style guidelines used in this project.
 
 ## License
 

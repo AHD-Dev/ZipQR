@@ -49,7 +49,3 @@ This product bundles open-source software under their respective licenses.
 
 ## Trademarks
 React, Python, Electron, Windows and similar names are trademarks of their respective owners, referenced descriptively only. "ZipQR" name and logo © 2026 AHD-Dev.
-
-## Auto-generated full list (run for exact versions)
-- Frontend: `npx license-checker --production > THIRD_PARTY_NODE.txt`
-- Backend: `pip-licenses --format=markdown > THIRD_PARTY_PY.md`

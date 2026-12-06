@@ -1,126 +1,36 @@
 # Contributing to ZipQR
 
-Thank you for your interest in ZipQR! This guide explains how to report issues, suggest features, set up your development environment, and submit changes.
+Thank you for your interest in ZipQR!
 
-## ⚠️ Maintenance Notice
+## 🔒 Archived Repository Notice
 
-This project is **not actively maintained** by the original author.
+This repository is **archived (read-only)** and is **no longer actively maintained** by the original author.
 
-**What this means for contributors:**
+**What this means:**
 
-- ✅ **Issues are welcome** — the community can discuss and help
-- ✅ **Pull requests are welcome** — I'll review when possible, but no guarantees
-- ✅ **Forking is encouraged** — if you want to maintain it, go ahead!
-- ⏰ **Response time** — may be slow or no response from me
-- 🤝 **Community-driven** — help each other in Issues/Discussions
+- 🚫 **Issues and Pull Requests are disabled** — no new bug reports, feature requests, or PRs can be submitted to this repository.
+- 🍴 **Forking is encouraged** — if you want to fix bugs, add features, or continue development, please **fork this repository** and maintain your own version.
+- 🤖 **AI-Assisted Project** — ZipQR was built as an AI-assisted learning project and is released as-is under the Apache License 2.0.
 
-**If you want to become the active maintainer:**
-
-1. Fork the repo
-2. Start fixing issues
-3. Let me know — I'll add a link to your fork in the README
-4. Eventually, I might transfer ownership if you're committed
-
-Thank you for contributing! 🚀
+This guide is preserved for developers who fork ZipQR and wish to set up the development environment, build the application from source, or follow the original project conventions.
 
 ## Table of Contents
 
-- [Code of Conduct](#code-of-conduct)
-- [Ways to Contribute](#ways-to-contribute)
-- [Reporting Bugs](#reporting-bugs)
-- [Suggesting Features](#suggesting-features)
+- [Continuing Development (Forking)](#continuing-development-forking)
 - [Development Setup](#development-setup)
 - [Building for Production](#building-for-production)
 - [Code Style Guidelines](#code-style-guidelines)
 - [Commit Messages](#commit-messages)
-- [Pull Request Process](#pull-request-process)
 - [License](#license)
 
-## Code of Conduct
+## Continuing Development (Forking)
 
-This project follows a simple code of conduct:
+Because this repository is read-only, all future changes must happen in forks:
 
-- **Be respectful:** treat everyone with dignity and respect.
-- **Be constructive:** give helpful feedback and suggestions.
-- **Be patient:** contributors and maintainers volunteer their time.
-- **Be inclusive:** welcome newcomers and help them get started.
-
-## Ways to Contribute
-
-- Report bugs
-- Suggest or discuss new features
-- Improve documentation
-- Fix bugs or implement features through pull requests (no review is guaranteed)
-- Fork the project and continue development on your own
-
-## Reporting Bugs
-
-### Before reporting
-
-1. **Search existing issues.** Your bug may already be reported.
-2. **Use the latest version.** Update to the newest release first.
-3. **Reproduce it.** Confirm the bug happens consistently.
-
-### How to report
-
-Open a [new issue](https://github.com/AHD-Dev/ZipQR/issues/new) and include the following:
-
-```markdown
-## Bug Description
-A brief description of the bug.
-
-## Steps to Reproduce
-1. Go to '...'
-2. Click on '...'
-3. See the error
-
-## Expected Behavior
-What you expected to happen.
-
-## Actual Behavior
-What actually happened.
-
-## Screenshots
-If applicable, add screenshots.
-
-## Environment
-- OS: Windows 10/11
-- ZipQR version: 1.0.0
-- Python version (if building from source): 3.12.x
-- Node.js version (if building from source): 20.x.x
-
-## Additional Context
-Any other relevant information.
-```
-
-## Suggesting Features
-
-### Before suggesting
-
-1. **Search existing issues.** The feature may already be planned or discussed.
-2. **Consider the scope.** ZipQR is an offline-first QR code and barcode generator, so ideas should fit that goal.
-3. **Think about implementation.** Describe how it could work.
-
-### How to suggest
-
-Open a [new issue](https://github.com/AHD-Dev/ZipQR/issues/new) and include the following:
-
-```markdown
-## Feature Description
-A clear description of the proposed feature.
-
-## Problem Statement
-What problem does this feature solve?
-
-## Proposed Solution
-How should the feature work?
-
-## Alternatives Considered
-Other approaches you have thought about.
-
-## Additional Context
-Mockups, examples, or other relevant information.
-```
+1. Click the **Fork** button at the top-right of the [ZipQR repository](https://github.com/AHD-Dev/ZipQR).
+2. Enable **Issues** and **Discussions** in your fork's settings so users can report bugs and suggest features to you.
+3. Update the `README.md` and links in your fork to point to your own repository.
+4. Build and publish your own releases under the terms of the [Apache License 2.0](LICENSE).
 
 ## Development Setup
 
@@ -355,7 +265,7 @@ Prefer Tailwind utility classes over custom CSS or inline styles.
 
 ## Commit Messages
 
-Use this format:
+If you maintain a fork, consider using this conventional commit format:
 
 ```text
 type: brief description
@@ -364,8 +274,6 @@ Detailed explanation if needed.
 
 - Bullet point changes
 - Another change
-
-Fixes #123 (if applicable)
 ```
 
 | Type | Use for |
@@ -379,112 +287,6 @@ Fixes #123 (if applicable)
 | `test` | Adding or updating tests |
 | `chore` | Maintenance tasks |
 
-**Examples**
-
-```text
-feat: add SVG export format for QR codes
-
-- Implement SVG generation in backend
-- Add format selector in UI
-- Update PreviewPanel to handle SVG
-
-Fixes #42
-```
-
-```text
-fix: resolve backend timeout on Windows
-
-- Add retry logic for health check
-- Increase timeout to 90 seconds
-- Add better error messages
-
-Fixes #15
-```
-
-## Pull Request Process
-
-### 1. Create a branch
-
-```bash
-git checkout -b feature/your-feature-name
-```
-
-Use descriptive branch names:
-
-| Prefix | Use for | Example |
-| --- | --- | --- |
-| `feature/` | New features | `feature/add-svg-export` |
-| `fix/` | Bug fixes | `fix/backend-timeout` |
-| `docs/` | Documentation updates | `docs/update-readme` |
-| `refactor/` | Code improvements | `refactor/cleanup-imports` |
-
-### 2. Make and commit your changes
-
-```bash
-git add .
-git commit -m "type: brief description"
-```
-
-### 3. Push and open a pull request
-
-```bash
-git push origin feature/your-feature-name
-```
-
-Then go to your fork on GitHub, click **Compare & pull request**, and fill in the description.
-
-### Before submitting
-
-- [ ] Code follows the style guidelines
-- [ ] Changes were tested (backend and frontend, where relevant)
-- [ ] Documentation is updated (if applicable)
-- [ ] Commit messages are clear and descriptive
-- [ ] Branch is up to date with `main`
-
-### Pull request description
-
-```markdown
-## Description
-A brief description of the changes.
-
-## Type of Change
-- [ ] Bug fix (non-breaking change that fixes an issue)
-- [ ] New feature (non-breaking change that adds functionality)
-- [ ] Breaking change (fix or feature that changes existing behavior)
-- [ ] Documentation update
-
-## Testing
-Describe how you tested your changes.
-
-## Screenshots
-If applicable, add screenshots showing the changes.
-
-## Checklist
-- [ ] My code follows the project's style guidelines
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have updated the documentation where needed
-- [ ] My changes generate no new warnings or errors
-```
-
-### Review process
-
-Because the project is not actively maintained, there is no guaranteed review timeline and no promise that a pull request will be merged. If a maintainer does have time, the usual flow is:
-
-1. **Automated checks:** any configured checks (tests, linters) should pass.
-2. **Code review:** a maintainer reviews your changes.
-3. **Feedback:** address any requested changes.
-4. **Approval:** once approved, a maintainer may merge your pull request.
-
-There is no release schedule. If you need your changes available right away, maintain them in your own fork.
-
 ## License
 
-By contributing to ZipQR, you agree that your contributions will be licensed under the [Apache License 2.0](LICENSE).
-
-## Questions?
-
-- Check existing issues and discussions first.
-- Open a discussion or an issue if you need to, but replies are not guaranteed.
-
-Thank you for helping make ZipQR better! 🚀
+ZipQR is licensed under the [Apache License 2.0](LICENSE). Any forks or derivative works must comply with the terms of this license.
