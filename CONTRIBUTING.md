@@ -1,11 +1,31 @@
 # Contributing to ZipQR
 
-Thank you for your interest in contributing to ZipQR! This guide explains how to report issues, suggest features, set up your development environment, and submit changes.
+Thank you for your interest in ZipQR! This guide explains how to report issues, suggest features, set up your development environment, and submit changes.
+
+## ⚠️ Maintenance Notice
+
+This project is **not actively maintained** by the original author.
+
+**What this means for contributors:**
+
+- ✅ **Issues are welcome** — the community can discuss and help
+- ✅ **Pull requests are welcome** — I'll review when possible, but no guarantees
+- ✅ **Forking is encouraged** — if you want to maintain it, go ahead!
+- ⏰ **Response time** — may be slow or no response from me
+- 🤝 **Community-driven** — help each other in Issues/Discussions
+
+**If you want to become the active maintainer:**
+
+1. Fork the repo
+2. Start fixing issues
+3. Let me know — I'll add a link to your fork in the README
+4. Eventually, I might transfer ownership if you're committed
+
+Thank you for contributing! 🚀
 
 ## Table of Contents
 
 - [Code of Conduct](#code-of-conduct)
-- [Project Status](#project-status)
 - [Ways to Contribute](#ways-to-contribute)
 - [Reporting Bugs](#reporting-bugs)
 - [Suggesting Features](#suggesting-features)
@@ -25,17 +45,13 @@ This project follows a simple code of conduct:
 - **Be patient:** contributors and maintainers volunteer their time.
 - **Be inclusive:** welcome newcomers and help them get started.
 
-## Project Status
-
-ZipQR is a small open-source project maintained in spare time. Reviews and replies may take a while, and not every feature request can be accepted. Please keep this in mind, and open an issue to discuss larger changes before you start work on them.
-
 ## Ways to Contribute
 
 - Report bugs
 - Suggest or discuss new features
 - Improve documentation
-- Fix bugs or implement features through pull requests
-- Test the Windows installer on different systems and report what you find
+- Fix bugs or implement features through pull requests (no review is guaranteed)
+- Fork the project and continue development on your own
 
 ## Reporting Bugs
 
@@ -453,12 +469,14 @@ If applicable, add screenshots showing the changes.
 
 ### Review process
 
-1. **Automated checks:** any configured checks (tests, linters) must pass.
+Because the project is not actively maintained, there is no guaranteed review timeline and no promise that a pull request will be merged. If a maintainer does have time, the usual flow is:
+
+1. **Automated checks:** any configured checks (tests, linters) should pass.
 2. **Code review:** a maintainer reviews your changes.
 3. **Feedback:** address any requested changes.
-4. **Approval:** once approved, a maintainer merges your pull request.
+4. **Approval:** once approved, a maintainer may merge your pull request.
 
-Merged contributions are included in the next release.
+There is no release schedule. If you need your changes available right away, maintain them in your own fork.
 
 ## License
 
@@ -466,8 +484,7 @@ By contributing to ZipQR, you agree that your contributions will be licensed und
 
 ## Questions?
 
-- Check existing issues and discussions.
-- Open a new discussion for general questions.
-- Open an issue for specific problems.
+- Check existing issues and discussions first.
+- Open a discussion or an issue if you need to, but replies are not guaranteed.
 
 Thank you for helping make ZipQR better! 🚀
