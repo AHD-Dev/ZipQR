@@ -2,13 +2,13 @@
 
 Thank you for your interest in ZipQR!
 
-## 🔒 Archived Repository Notice
+## 📦 Feature-Complete Release Notice
 
-This repository is **archived (read-only)** and is **no longer actively maintained** by the original author.
+This repository is released as **feature-complete (`v1.0.0`)** and is **no longer actively maintained** by the original author.
 
 **What this means:**
 
-- 🚫 **Issues and Pull Requests are disabled** — no new bug reports, feature requests, or PRs can be submitted to this repository.
+- 🚫 **Issues and Pull Requests are disabled** — no new bug reports, feature requests, or PRs are actively monitored on this repository.
 - 🍴 **Forking is encouraged** — if you want to fix bugs, add features, or continue development, please **fork this repository** and maintain your own version.
 - 🤖 **AI-Assisted Project** — ZipQR was built as an AI-assisted learning project and is released as-is under the Apache License 2.0.
 
@@ -25,7 +25,7 @@ This guide is preserved for developers who fork ZipQR and wish to set up the dev
 
 ## Continuing Development (Forking)
 
-Because this repository is read-only, all future changes must happen in forks:
+Because the original repository is not actively maintained, all future changes should happen in forks:
 
 1. Click the **Fork** button at the top-right of the [ZipQR repository](https://github.com/AHD-Dev/ZipQR).
 2. Enable **Issues** and **Discussions** in your fork's settings so users can report bugs and suggest features to you.
