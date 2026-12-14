@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache 2.0 License"></a>
-  <img src="https://img.shields.io/badge/Status-Archived%20(Read--Only)-red" alt="Status: Archived (Read-Only)">
+  <img src="https://img.shields.io/badge/Status-Feature--Complete-brightgreen" alt="Status: Feature-Complete">
   <img src="https://img.shields.io/badge/Version-1.0.0-green" alt="Version 1.0.0">
 </p>
 
@@ -23,11 +23,11 @@
 
 ---
 
-## 📦 Project Status: Archived (Read-Only)
+## 📦 Project Status: Feature-Complete (`v1.0.0`)
 
-> ⚠️ **This repository is archived (read-only) and is no longer maintained.**
+> ⚠️ **This repository is released as feature-complete (`v1.0.0`) and is not actively maintained.**
 >
-> I built ZipQR as an AI-assisted learning project and released **v1.0.0** as-is under the Apache-2.0 license. Because I am not a professional developer and will not be returning to maintain this repository, I am not accepting issues, pull requests, bug fixes, or feature updates here.
+> I built ZipQR as an AI-assisted learning project and released **v1.0.0** as-is under the Apache-2.0 license. Because I am not a professional developer and will not be returning to maintain this repository, issues, pull requests, bug fixes, and feature updates are not actively monitored here.
 >
 > **Want to continue this project?**
 >
@@ -95,7 +95,7 @@ ZipQR is a desktop application for generating QR codes and common retail or data
 
 **Supported standards:** Code 128, EAN-13, UPC-A, ITF
 
-**Controls:** bar width, bar height, foreground and background colors, and text label visibility.
+**Controls:** bar width, bar height, and text label visibility.
 
 ### Preview and export
 
@@ -228,6 +228,7 @@ ZipQR/
 │   ├── preload.js
 │   ├── vite.config.js
 │   ├── postcss.config.cjs
+│   ├── eslint.config.js
 │   └── package.json
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -239,7 +240,7 @@ ZipQR/
 
 ## 🍴 Forking and Continuation
 
-Because this repository is archived (read-only), issues and pull requests are disabled. If you want to continue development or build upon ZipQR, **forking is the best option**:
+Because this repository is released as feature-complete without active issue/PR maintenance, **forking is the best option** if you want to continue development or build upon ZipQR:
 
 ### Ideas for improvements
 
@@ -255,7 +256,7 @@ Because this repository is archived (read-only), issues and pull requests are di
 ### How to fork
 
 1. Click the **Fork** button at the top-right of this repository.
-2. Clone your fork: `git clone https://github.com/AHD-Dev/ZipQR.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/ZipQR.git`
 3. Follow the [Building from source](#building-from-source) instructions.
 4. Make your changes and create your own releases.
 
