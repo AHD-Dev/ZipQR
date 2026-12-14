@@ -10,7 +10,7 @@ This repository is released as **feature-complete (`v1.0.0`)** and is **no longe
 
 - 🚫 **Issues and Pull Requests are disabled** — no new bug reports, feature requests, or PRs are actively monitored on this repository.
 - 🍴 **Forking is encouraged** — if you want to fix bugs, add features, or continue development, please **fork this repository** and maintain your own version.
-- 🤖 **AI-Assisted Project** — ZipQR was built as an AI-assisted learning project and is released as-is under the Apache License 2.0.
+- **AI-Assisted Project** — ZipQR was built as an AI-assisted learning project and is released as-is under the Apache License 2.0.
 
 This guide is preserved for developers who fork ZipQR and wish to set up the development environment, build the application from source, or follow the original project conventions.
 
