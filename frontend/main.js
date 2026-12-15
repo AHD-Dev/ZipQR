@@ -1,11 +1,11 @@
 // main.js - Electron Main Process for ZipQR
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell, screen } = require('electron');
 const path = require('path');
 const { spawn, exec } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 
-// Diagnostics: what happened to api.exe (shown in error dialog + log file)
+// Diagnostics: what happened to api.exe (shown in error dialog and log file)
 let startError = '';
 let lastExitCode = null;
 let outputTail = '';
@@ -29,6 +29,25 @@ let mainWindow = null;
 let loadingWindow = null;
 let backendProcess = null;
 let isQuitting = false;
+
+const DEV_SERVER_URL = 'http://localhost:5173';
+
+// --------------------------------------------------------------------------
+// 0. Dev server probe (prevents the blank white window in dev mode)
+// --------------------------------------------------------------------------
+function isDevServerRunning() {
+  return new Promise((resolve) => {
+    const req = http.get(DEV_SERVER_URL, { timeout: 1500 }, (res) => {
+      res.resume();
+      resolve(true);
+    });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(false);
+    });
+  });
+}
 
 // --------------------------------------------------------------------------
 // 1. Loading Window
@@ -201,12 +220,77 @@ async function stopBackend() {
 }
 
 // --------------------------------------------------------------------------
-// 6. Create Main Window
+// Window State Persistence (remember size, position, maximized state)
 // --------------------------------------------------------------------------
-function createWindow() {
-  mainWindow = new BrowserWindow({
+function windowStateFile() {
+  return path.join(app.getPath('userData'), 'window-state.json');
+}
+
+function isVisibleOnAnyDisplay(bounds) {
+  return screen.getAllDisplays().some((display) => {
+    const { x, y, width, height } = display.bounds;
+    return (
+      bounds.x < x + width &&
+      bounds.x + bounds.width > x &&
+      bounds.y < y + height &&
+      bounds.y + bounds.height > y
+    );
+  });
+}
+
+function loadWindowState() {
+  const defaults = {
     width: 1280,
     height: 800,
+    x: undefined,
+    y: undefined,
+    isMaximized: false
+  };
+  try {
+    const raw = fs.readFileSync(windowStateFile(), 'utf-8');
+    const saved = JSON.parse(raw);
+    if (typeof saved.width !== 'number' || typeof saved.height !== 'number') {
+      return defaults;
+    }
+    // If saved position is off-screen (monitor unplugged), center instead
+    if (saved.x === undefined || saved.y === undefined ||
+        !isVisibleOnAnyDisplay({ x: saved.x, y: saved.y, width: saved.width, height: saved.height })) {
+      return { ...saved, x: undefined, y: undefined };
+    }
+    return { ...defaults, ...saved };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function saveWindowState(win) {
+  try {
+    if (!win || win.isDestroyed()) return;
+    const bounds = win.getNormalBounds(); // size/position when NOT maximized
+    const state = {
+      width: bounds.width,
+      height: bounds.height,
+      x: bounds.x,
+      y: bounds.y,
+      isMaximized: win.isMaximized()
+    };
+    fs.writeFileSync(windowStateFile(), JSON.stringify(state));
+  } catch (e) {
+    // Ignore write errors (e.g., read-only disk)
+  }
+}
+
+// --------------------------------------------------------------------------
+// 6. Create Main Window
+// --------------------------------------------------------------------------
+async function createWindow() {
+  const winState = loadWindowState();
+
+  mainWindow = new BrowserWindow({
+    width: winState.width,
+    height: winState.height,
+    x: winState.x,
+    y: winState.y,
     minWidth: 1024,
     minHeight: 640,
     show: false,
@@ -220,23 +304,76 @@ function createWindow() {
     }
   });
 
+  // Restore maximized state from last session
+  if (winState.isMaximized) {
+    mainWindow.maximize();
+  }
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http')) shell.openExternal(url);
     return { action: 'deny' };
   });
 
-  // Security: block in-app navigation away from the packaged app (drag-drop, redirects)
+  // Security: block in-app navigation away from the packaged app
   mainWindow.webContents.on('will-navigate', (e, url) => {
     if (app.isPackaged && !url.startsWith('file://')) {
       e.preventDefault();
     }
   });
 
+  // Friendly error instead of a silent white screen if the UI fails to load
+  mainWindow.webContents.on('did-fail-load', (event, code, desc, url) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    writeLog(`UI load failed: ${url} (${code}) ${desc}`);
+    dialog.showErrorBox(
+      'ZipQR - UI failed to load',
+      `Could not load: ${url}\n${desc} (code ${code})\n\n` +
+      `If you are in development mode, start the Vite dev server FIRST in another terminal:\n` +
+      `  cd frontend\n  npm run dev\n` +
+      `Then start the app again:\n  npm run electron:dev\n\n` +
+      `Or build the UI once:\n  npm run build`
+    );
+  });
+
+  let loaded = false;
+
   if (!app.isPackaged) {
-    mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
+    // Development: prefer the Vite dev server, fall back to a built dist/
+    const devUp = await isDevServerRunning();
+    if (devUp) {
+      await mainWindow.loadURL(DEV_SERVER_URL);
+      loaded = true;
+      // DevTools only when explicitly requested (ZIPQR_DEVTOOLS=1)
+      if (process.env.ZIPQR_DEVTOOLS === '1') {
+        mainWindow.webContents.openDevTools({ mode: 'detach' });
+      }
+    } else {
+      const distIndex = path.join(__dirname, 'dist', 'index.html');
+      if (fs.existsSync(distIndex)) {
+        await mainWindow.loadFile(distIndex);
+        loaded = true;
+      }
+    }
   } else {
-    mainWindow.loadFile(path.join(__dirname, 'dist', 'index.html'));
+    await mainWindow.loadFile(path.join(__dirname, 'dist', 'index.html'));
+    loaded = true;
+  }
+
+  if (!loaded) {
+    closeLoadingWindow();
+    dialog.showErrorBox(
+      'ZipQR - Dev server not running',
+      'The Vite dev server is not running on http://localhost:5173 and no built UI was found.\n\n' +
+      'Start it in another terminal:\n' +
+      '  cd frontend\n' +
+      '  npm run dev\n\n' +
+      'Then start the app again:\n' +
+      '  npm run electron:dev\n\n' +
+      'Or build the UI once (after that the app starts without the dev server):\n' +
+      '  npm run build'
+    );
+    if (mainWindow) mainWindow.destroy();
+    return;
   }
 
   mainWindow.once('ready-to-show', () => {
@@ -246,6 +383,9 @@ function createWindow() {
   });
 
   mainWindow.on('close', (event) => {
+    // Remember window state BEFORE closing
+    saveWindowState(mainWindow);
+
     if (!isQuitting) {
       event.preventDefault();
       isQuitting = true;
