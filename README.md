@@ -256,7 +256,7 @@ Because this repository is released as feature-complete without active issue/PR 
 ### How to fork
 
 1. Click the **Fork** button at the top-right of this repository.
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/ZipQR.git`
+2. Clone your fork: `git clone https://github.com/AHD-Dev/ZipQR.git`
 3. Follow the [Building from source](#building-from-source) instructions.
 4. Make your changes and create your own releases.
 
