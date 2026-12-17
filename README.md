@@ -228,7 +228,7 @@ ZipQR/
 │   ├── preload.js
 │   ├── vite.config.js
 │   ├── postcss.config.cjs
-│   ├── eslint.config.js
+│   ├── eslint.config.mjs
 │   └── package.json
 ├── .gitignore
 ├── CONTRIBUTING.md
